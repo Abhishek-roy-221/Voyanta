@@ -1,4 +1,6 @@
-# Voyanta
-
-# To run
-1. create virtual environment
+---
+title: Voyanta
+emoji: ✈️
+sdk: docker
+app_port: 8000
+---
