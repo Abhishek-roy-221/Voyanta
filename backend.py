@@ -1716,15 +1716,21 @@ graph.add_edge("guardrail_blocked", END)
 
 
 # Postgres setup
+# Postgres setup
 DATABASE_URL = get_database_url()
 
-_conn = psycopg.connect(
-    DATABASE_URL,
-    autocommit=True,
-    row_factory=dict_row
+from psycopg_pool import ConnectionPool
+
+_pool = ConnectionPool(
+    conninfo=DATABASE_URL,
+    min_size=1,
+    max_size=5,
+    kwargs={"autocommit": True, "row_factory": dict_row, "connect_timeout": 10},
+    check=ConnectionPool.check_connection,
+    open=True,
 )
 
-checkpointer = PostgresSaver(_conn)
+checkpointer = PostgresSaver(_pool)
 checkpointer.setup()
 
 travel_graph = graph.compile(checkpointer=checkpointer)
